@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Quantum Phantom X</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif;}
+html, body {width:100%; height:100%; overflow:hidden; background:#000; color:white;}
+body {display:flex; flex-direction:column;}
+
+/* Navbar */
+nav{
+  position:fixed; top:0; width:100%; background:rgba(255,255,255,0.1); backdrop-filter:blur(10px);
+  padding:15px 30px; display:flex; justify-content:flex-end; z-index:1000; transform:translateY(-100%);
+  transition: transform 0.5s ease;
+}
+nav a{
+  color:white; text-decoration:none; margin-left:20px; font-weight:bold; padding:6px 10px; border-radius:6px; transition:0.3s; cursor:pointer;
+}
+nav a:hover {background:rgba(255,255,255,0.2); color:#00A1FF;}
+
+/* Sections */
+.sections{flex:1; position:relative; width:100%; height:100%;}
+section{
+  position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:center; align-items:center; flex-direction:column;
+  opacity:0; transition: opacity 1.2s ease, transform 1.2s ease;
+  transform:translateY(20px); pointer-events:none;
+}
+section.active{opacity:1; transform:translateY(0); pointer-events:auto;}
+
+/* Images */
+.section-image{position:absolute; top:50%; left:50%; max-width:100%; max-height:100%; transform:translate(-50%,-50%); z-index:0;}
+
+/* Download Button */
+.download-btn{
+  position:fixed; bottom:50px; right:50px; padding:16px 32px; background:linear-gradient(135deg,#0078D7,#00A1FF);
+  color:white; font-size:20px; font-weight:bold; text-decoration:none; border-radius:12px; box-shadow:0 8px 16px rgba(0,0,0,0.3);
+  transition:transform 0.2s, box-shadow 0.2s; cursor:pointer; display:none; z-index:2;
+}
+.download-btn:hover{transform:translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,0.4); background:linear-gradient(135deg,#005A9E,#0078D7);}
+
+/* Reviews Section */
+#reviews {background:#111; color:white; flex-direction:column; justify-content:flex-start; padding:50px 20px; text-align:center; overflow-y:auto;}
+#reviews h1 {margin-bottom:20px;}
+#reviews form {margin-bottom:30px;}
+#reviews input, #reviews textarea {width:300px; max-width:80%; padding:10px; margin:5px 0; border-radius:8px; border:none; font-size:16px;}
+#reviews button {padding:10px 20px; border-radius:8px; border:none; background:#00A1FF; color:white; font-weight:bold; cursor:pointer; transition:0.2s;}
+#reviews button:hover {background:#0078D7;}
+.review-item {background:rgba(255,255,255,0.05); margin:10px auto; padding:12px 20px; border-radius:12px; max-width:600px; text-align:left;}
+
+/* Account Modal */
+#accountModal{
+  position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); display:flex; justify-content:center; align-items:center; z-index:9999;
+}
+#accountModalContent{
+  background:#111; padding:40px; border-radius:15px; text-align:center; width:350px;
+}
+#accountModalContent h2{margin-bottom:20px;}
+#accountModalContent input{
+  width:80%; padding:10px; margin:10px 0; border-radius:8px; border:none; font-size:16px;
+}
+#accountModalContent button{
+  padding:10px 20px; border-radius:8px; border:none; background:#00A1FF; color:white; font-weight:bold; cursor:pointer; margin-top:10px;
+}
+#accountModalContent button:hover{background:#0078D7;}
+
+/* Profile Icon */
+#profile{
+  position:fixed; top:15px; right:20px; z-index:1001; display:none; cursor:pointer;
+}
+#profileCircle{
+  width:40px; height:40px; border-radius:50%; background:#00A1FF; display:flex; justify-content:center; align-items:center; font-weight:bold;
+  transition:0.3s;
+}
+#profileCircle:hover{transform:scale(1.1);}
+#profileDropdown{
+  display:none; position:absolute; top:50px; right:0; background:#111; border-radius:10px; padding:10px; min-width:150px; text-align:center;
+}
+#profileDropdown button{
+  padding:8px 12px; border:none; border-radius:6px; background:#FF4D4D; color:white; font-weight:bold; cursor:pointer;
+}
+#profileDropdown button:hover{background:#CC0000;}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <a onclick="switchSection('home')">Home</a>
+  <a onclick="switchSection('download')">Download</a>
+  <a onclick="switchSection('howto')">How to Use</a>
+  <a onclick="switchSection('reviews')">Reviews</a>
+</nav>
+
+<!-- Profile Icon -->
+<div id="profile">
+  <div id="profileCircle">👤</div>
+  <div id="profileDropdown">
+    <button id="switchAccountBtn">Switch Account</button>
+  </div>
+</div>
+
+<!-- Sections -->
+<div class="sections">
+  <section id="home" class="active"><img src="template.png" class="section-image"></section>
+  <section id="download"><img src="download.png" class="section-image"></section>
+  <section id="howto"><img src="howto.png" class="section-image"></section>
+  <section id="reviews">
+    <h1>User Reviews</h1>
+    <form id="reviewForm">
+      <input type="text" id="name" placeholder="Your Name" required><br>
+      <textarea id="review" placeholder="Your Review" rows="4" required></textarea><br>
+      <button type="submit">Submit Review</button>
+    </form>
+    <div id="reviewList"></div>
+  </section>
+</div>
+
+<!-- Download Button -->
+<a href="https://download1085.mediafire.com/8ftlpqmc282gd72xRIg6hfsXmByhklTKyaotPk8xjzcC9tOLyBnR9xNj_9uVCq6Y7afQElN6iL-5SfRaz1McGmLTGosku74KPzbpDH6ZJqZgE4jQkJRpbfY26lEW_IhQfkrVcZUw4JVrhz0Y_7Lw4zRVn2zfG8gXqtfK72zNMRzc89w/ipmm4pb2988bm0t/chatbot.exe"
+class="download-btn" download>⬇ Download Chatbot</a>
+
+<!-- Account Modal -->
+<div id="accountModal">
+  <div id="accountModalContent">
+    <h2>Welcome!</h2>
+    <p id="accountMsg">Please create your free account</p>
+    <input type="text" id="accName" placeholder="Your Name" required><br>
+    <input type="email" id="accEmail" placeholder="Your Email" required><br>
+    <button id="createAccBtn">Create Account</button>
+  </div>
+</div>
+
+<script>
+// Navbar show/hide
+const navbar=document.getElementById('navbar');
+document.addEventListener('mousemove',e=>{navbar.style.transform=(e.clientY<50)?'translateY(0)':'translateY(-100%)';});
+
+// Smooth tab switching
+let currentSection='home';
+function switchSection(id){
+  if(currentSection===id) return;
+  const oldSec=document.getElementById(currentSection);
+  const newSec=document.getElementById(id);
+  oldSec.style.opacity=0;
+  oldSec.style.transform='translateY(20px)';
+  setTimeout(()=>{
+    oldSec.classList.remove('active');
+    newSec.classList.add('active');
+    setTimeout(()=>{
+      newSec.style.opacity=1;
+      newSec.style.transform='translateY(0)';
+    },50);
+  },400);
+  document.querySelector('.download-btn').style.display=(id==='download')?'block':'none';
+  currentSection=id;
+}
+
+// Reviews
+const reviewForm=document.getElementById('reviewForm');
+const reviewList=document.getElementById('reviewList');
+function loadReviews(){
+  const reviews=JSON.parse(localStorage.getItem('reviews')||'[]');
+  reviewList.innerHTML='';
+  reviews.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='review-item';
+    div.innerHTML=`<strong>${r.name}</strong>: <p>${r.text}</p>`;
+    reviewList.appendChild(div);
+  });
+}
+reviewForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('name').value.trim();
+  const text=document.getElementById('review').value.trim();
+  if(name && text){
+    const reviews=JSON.parse(localStorage.getItem('reviews')||'[]');
+    reviews.push({name,text});
+    localStorage.setItem('reviews',JSON.stringify(reviews));
+    reviewForm.reset();
+    loadReviews();
+  }
+});
+loadReviews();
+
+// Account system
+const accountModal=document.getElementById('accountModal');
+const createAccBtn=document.getElementById('createAccBtn');
+const accNameInput=document.getElementById('accName');
+const accEmailInput=document.getElementById('accEmail');
+const accountMsg=document.getElementById('accountMsg');
+const profileDiv=document.getElementById('profile');
+
+function checkAccount(){
+  const acc=JSON.parse(localStorage.getItem('account'));
+  if(acc){
+    accountMsg.textContent=`Logged in as ${acc.name}`;
+    accNameInput.value=acc.name;
+    accEmailInput.value=acc.email;
+    profileDiv.style.display='block';
+  }else{
+    accountMsg.textContent='Please create your free account';
+    accNameInput.value='';
+    accEmailInput.value='';
+    profileDiv.style.display='none';
+  }
+}
+
+// Create account
+createAccBtn.addEventListener('click',()=>{
+  const name=accNameInput.value.trim();
+  const email=accEmailInput.value.trim();
+  if(name && email){
+    localStorage.setItem('account',JSON.stringify({name,email}));
+    checkAccount();
+    setTimeout(()=>{accountModal.style.display='none';},500);
+  }
+});
+
+// Show modal if no account
+window.addEventListener('load',()=>{checkAccount(); if(!localStorage.getItem('account')) accountModal.style.display='flex';});
+
+// Profile dropdown hover with 2s delay
+const profileCircle=document.getElementById('profileCircle');
+const profileDropdown=document.getElementById('profileDropdown');
+let hideTimeout;
+profileCircle.addEventListener('mouseenter',()=>{
+  clearTimeout(hideTimeout);
+  profileDropdown.style.display='block';
+});
+profileCircle.addEventListener('mouseleave',()=>{
+  hideTimeout=setTimeout(()=>{profileDropdown.style.display='none';},2000);
+});
+profileDropdown.addEventListener('mouseenter',()=>{clearTimeout(hideTimeout);});
+profileDropdown.addEventListener('mouseleave',()=>{hideTimeout=setTimeout(()=>{profileDropdown.style.display='none';},2000);});
+
+// Switch account button
+document.getElementById('switchAccountBtn').addEventListener('click',()=>{
+  accountModal.style.display='flex';
+  checkAccount();
+});
+</script>
+</body>
+</html>
